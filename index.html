@@ -674,13 +674,13 @@
       <div class="canvas-wrapper">
         <div class="canvas-label">图 1 · 变化率曲线 y = f(x)（阴影有向面积 = 累积量）</div>
         <div class="canvas-hint">提示：左右拖动鼠标可实时移动校验点 x₀</div>
-        <canvas id="canvas-f" height="250"></canvas>
+        <canvas id="canvas-f" data-height="250" style="height:250px;"></canvas>
       </div>
 
       <div class="canvas-wrapper">
         <div class="canvas-label">图 2 · 原函数族 y = F(x) + C（纵向标尺 = F(b) − F(a)）</div>
         <div class="canvas-hint" id="slope-hint">切线斜率 F'(x₀) = f(x₀)</div>
-        <canvas id="canvas-F" height="295"></canvas>
+        <canvas id="canvas-F" data-height="295" style="height:295px;"></canvas>
       </div>
     </div>
 
@@ -1255,10 +1255,13 @@
     const dpr = window.devicePixelRatio || 1;
     const rect = canvas.getBoundingClientRect();
     const w = Math.max(300, Math.floor(rect.width));
-    const h = parseInt(canvas.getAttribute('height'), 10);
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+    const h = parseInt(canvas.dataset.height, 10) || 260;
+    canvas.style.height = h + 'px';
+    const targetW = Math.round(w * dpr);
+    const targetH = Math.round(h * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
     }
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
