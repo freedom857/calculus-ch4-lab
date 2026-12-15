@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>高等数学（第四章）· 原函数与不定积分交互可视化实验平台</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --primary-border: #bfdbfe;
+    --accent: #0d9488;
+    --accent-soft: #f0fdfa;
+    --accent-border: #99f6e4;
+    --warn: #d97706;
+    --warn-soft: #fffbeb;
+    --danger: #dc2626;
+    --danger-soft: #fef2f2;
+    --purple: #7c3aed;
+    --purple-soft: #f5f3ff;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 28px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+  }
+  .header-inner {
+    max-width: 1420px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .title-block h1 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .badge-ch {
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .title-block p {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.82);
+    margin-top: 3px;
+  }
+  .student-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 7px 14px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+  .student-meta span.sep { opacity: 0.45; }
+
+  /* Demo caption bar (hidden by default; shown during automated video demo) */
+  #demo-caption-bar {
+    display: none;
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    background: rgba(15, 23, 42, 0.92);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 500;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    max-width: 90vw;
+    text-align: center;
+    letter-spacing: 0.2px;
+    transition: opacity 0.25s ease;
+  }
+  #demo-caption-bar .step-tag {
+    display: inline-block;
+    background: #3b82f6;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-right: 10px;
+    vertical-align: middle;
+  }
+
+  /* Main layout */
+  .container {
+    max-width: 1420px;
+    margin: 20px auto 32px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px;
+  }
+  .card + .card { margin-top: 16px; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title .tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--primary-border);
+  }
+  .card-title .tag.med {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-border);
+  }
+
+  /* Input group */
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .expr-row {
+    display: flex;
+    gap: 8px;
+  }
+  .expr-prefix {
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  input[type="text"], input[type="number"] {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: "Consolas", "Fira Code", monospace;
+    color: var(--text);
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input[type="text"]:focus, input[type="number"]:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #94a3b8; }
+  .btn-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .btn-active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .error-msg {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: 12px;
+    border: 1px solid #fecaca;
+    display: none;
+  }
+
+  /* Presets */
+  .preset-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-light);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin: 12px 0 6px;
+  }
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .preset-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .preset-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+  .preset-btn.med {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: #0f766e;
+  }
+  .preset-btn.med:hover, .preset-btn.med.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Context note box */
+  .context-note {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--primary);
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+  .context-note.med {
+    background: var(--accent-soft);
+    border-left-color: var(--accent);
+    color: #115e59;
+  }
+
+  /* Sliders */
+  .slider-block {
+    margin-bottom: 14px;
+  }
+  .slider-block:last-child { margin-bottom: 0; }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 13px;
+  }
+  .slider-val {
+    font-family: "Consolas", monospace;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 1px 8px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .slider-val.accent { color: var(--accent); background: var(--accent-soft); }
+  .slider-val.purple { color: var(--purple); background: var(--purple-soft); }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+    height: 6px;
+  }
+  .slider-controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Right panel: Plots + Numeric Cards */
+  .plots-card {
+    padding: 16px 18px;
+  }
+  .plot-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    align-items: center;
+  }
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch {
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .swatch.dashed {
+    background: repeating-linear-gradient(90deg, #94a3b8 0 4px, transparent 4px 7px);
+    height: 2px;
+  }
+  .swatch.area {
+    width: 14px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(13, 148, 136, 0.24);
+    border: 1px solid rgba(13, 148, 136, 0.65);
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .canvas-wrapper + .canvas-wrapper { margin-top: 12px; }
+  .canvas-label {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text);
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
+  .canvas-hint {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 3px 9px;
+    font-size: 11.5px;
+    color: var(--text-light);
+    pointer-events: none;
+    z-index: 2;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+  }
+
+  /* Bottom analytics grid */
+  .analytics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  @media (max-width: 820px) {
+    .analytics-grid { grid-template-columns: 1fr; }
+  }
+
+  .math-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 14px;
+    font-family: "Cambria Math", "Times New Roman", "Consolas", serif;
+    font-size: 16px;
+    color: var(--text);
+    margin-bottom: 10px;
+    overflow-x: auto;
+  }
+  .math-box .sub-label {
+    display: block;
+    font-family: -apple-system, BlinkMacSystemFont, "Microsoft YaHei", sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-light);
+    margin-bottom: 3px;
+  }
+  .verify-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .verify-badge.ok {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+  }
+  .verify-badge.warn {
+    background: var(--warn-soft);
+    color: #92400e;
+    border: 1px solid #fde68a;
+  }
+
+  .metric-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .metric-table td {
+    padding: 6px 4px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .metric-table tr:last-child td { border-bottom: none; }
+  .metric-table td.k { color: var(--text-muted); }
+  .metric-table td.v {
+    text-align: right;
+    font-family: "Consolas", monospace;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .highlight-row td {
+    background: var(--accent-soft);
+    color: #0f766e !important;
+    font-weight: 700;
+    padding: 8px 6px;
+  }
+  .invariant-pill {
+    display: inline-block;
+    font-size: 11px;
+    background: #0d9488;
+    color: #fff;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  footer {
+    max-width: 1420px;
+    margin: 0 auto 24px;
+    padding: 0 20px;
+    font-size: 12px;
+    color: var(--text-light);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-block">
+      <h1>
+        <span>原函数与不定积分交互可视化实验平台</span>
+        <span class="badge-ch">高等数学 · 第四章</span>
+      </h1>
+      <p>探索不定积分 ∫f(x)dx = F(x) + C 的几何意义：原函数族上下平移、区间累积量 F(b) − F(a) 与 C 无关性、以及求导逆运算校验</p>
+    </div>
+    <div class="student-meta">
+      <span>专业：智能医学工程</span>
+      <span class="sep">|</span>
+      <span>姓名：常智玮</span>
+      <span class="sep">|</span>
+      <span>学号：2610090101</span>
+    </div>
+  </div>
+</header>
+
+<div id="demo-caption-bar"></div>
+
+<main class="container">
+  <!-- Left Control Panel -->
+  <aside>
+    <!-- 1. Function input & presets -->
+    <section class="card">
+      <div class="card-title">
+        <span>1. 被积函数 f(x) 设置</span>
+        <span class="tag" id="engine-mode-tag">符号解析引擎</span>
+      </div>
+
+      <div class="field-label">
+        <span>输入表达式（支持 + − * / ^、sin、cos、exp、ln、sqrt 等）</span>
+      </div>
+      <div class="expr-row">
+        <div class="expr-prefix">f(x) =</div>
+        <input type="text" id="expr-input" value="3*x^2 - 2*x + 1" autocomplete="off" spellcheck="false" />
+        <button class="btn btn-primary" id="apply-btn">绘制</button>
+      </div>
+      <div class="error-msg" id="expr-error"></div>
+
+      <div class="preset-group-title">高等数学教材经典例题</div>
+      <div class="preset-grid" id="math-presets"></div>
+
+      <div class="preset-group-title">智能医学工程 / 生物医学背景案例</div>
+      <div class="preset-grid" id="med-presets"></div>
+
+      <div class="context-note" id="context-note">
+        <strong>教材说明：</strong>多项式函数 <em>f(x) = 3x² − 2x + 1</em> 对应原函数族 <em>F(x) + C = x³ − x² + x + C</em>，拖动下方常数 <em>C</em> 可观察整簇三次曲线的铅直平移。
+      </div>
+    </section>
+
+    <!-- 2. Integration constant C -->
+    <section class="card">
+      <div class="card-title">
+        <span>2. 积分常数 C（原函数族平移）</span>
+        <span class="tag">几何意义</span>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>当前积分常数 <strong>C</strong></span>
+          <span class="slider-val" id="val-C">0.0</span>
+        </div>
+        <input type="range" id="slider-C" min="-6" max="6" step="0.1" value="0" />
+        <div class="slider-controls">
+          <button class="btn btn-sm" id="btn-play-C">▶ 动态演示平移</button>
+          <button class="btn btn-sm" id="btn-reset-C">归零 C = 0</button>
+          <label class="checkbox-label">
+            <input type="checkbox" id="chk-family" checked />
+            显示原函数族虚线
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Interval [a, b] -->
+    <section class="card">
+      <div class="card-title">
+        <span>3. 区间 [a, b] 与累积量 F(b) − F(a)</span>
+        <span class="tag med">与 C 无关</span>
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>左端点 <strong>a</strong></span>
+          <span class="slider-val accent" id="val-a">-1.0</span>
+        </div>
+        <input type="range" id="slider-a" min="-4" max="4" step="0.1" value="-1" />
+      </div>
+
+      <div class="slider-block">
+        <div class="slider-header">
+          <span>右端点 <strong>b</strong></span>
+          <span class="slider-val accent" id="val-b">2.0</span>
+        </div>
+        <input type="range" id="slider-b" min="-4" max="4" step="0.1" value="2" />
+      </div>
+
+      <div class="slider-block" style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border);">
+        <div class="slider-header">
+          <span>求导校验点 <strong>x₀</strong>（亦可在图上拖动）</span>
+          <span class="slider-val purple" id="val-x0">1.00</span>
+        </div>
+        <input type="range" id="slider-x0" min="-4" max="4" step="0.05" value="1" />
+      </div>
+    </section>
+  </aside>
+
+  <!-- Right Visualization & Analytics -->
+  <section>
+    <div class="card plots-card">
+      <div class="plot-toolbar">
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:#2563eb;"></span>变化率 y = f(x)</span>
+          <span class="legend-item"><span class="swatch" style="background:#0d9488;"></span>原函数 y = F(x) + C</span>
+          <span class="legend-item"><span class="swatch dashed"></span>原函数族（不同 C）</span>
+          <span class="legend-item"><span class="swatch area"></span>区间累积量 ∫<sub>a</sub><sup>b</sup>f(x)dx</span>
+          <span class="legend-item"><span class="swatch" style="background:#7c3aed;"></span>x₀ 处切线斜率 F'(x₀)</span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="btn btn-sm" id="btn-zoom-in">放大视野</button>
+          <button class="btn btn-sm" id="btn-zoom-out">缩小视野</button>
+          <button class="btn btn-sm" id="btn-reset-view">重置坐标</button>
+        </div>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-label">图 1 · 变化率曲线 y = f(x)（阴影有向面积 = 累积量）</div>
+        <div class="canvas-hint">提示：左右拖动鼠标可实时移动校验点 x₀</div>
+        <canvas id="canvas-f" height="250"></canvas>
+      </div>
+
+      <div class="canvas-wrapper">
+        <div class="canvas-label">图 2 · 原函数族 y = F(x) + C（纵向标尺 = F(b) − F(a)）</div>
+        <div class="canvas-hint" id="slope-hint">切线斜率 F'(x₀) = f(x₀)</div>
+        <canvas id="canvas-F" height="295"></canvas>
+      </div>
+    </div>
+
+    <!-- Numeric & Symbolic Verification Panels -->
+    <div class="analytics-grid">
+      <!-- Panel A: Antiderivative & Derivative Verification -->
+      <div class="card" style="margin-top:0;">
+        <div class="card-title">
+          <span>原函数表达式与求导逆运算校验</span>
+          <span class="verify-badge ok" id="verify-badge">✓ 求导校验通过</span>
+        </div>
+
+        <div class="math-box">
+          <span class="sub-label">不定积分（原函数族）</span>
+          <div id="symbolic-F">∫ f(x) dx = x³ − x² + x + C</div>
+        </div>
+
+        <div class="math-box">
+          <span class="sub-label">求导逆运算校验 d/dx [F(x) + C]</span>
+          <div id="symbolic-dF">F'(x) = 3x² − 2x + 1 = f(x)</div>
+        </div>
+
+        <table class="metric-table">
+          <tr>
+            <td class="k">检验点 x₀ 处的原函数导数 F'(x₀)</td>
+            <td class="v" id="num-dF-x0">—</td>
+          </tr>
+          <tr>
+            <td class="k">检验点 x₀ 处的输入函数值 f(x₀)</td>
+            <td class="v" id="num-f-x0">—</td>
+          </tr>
+          <tr>
+            <td class="k">单点误差 |F'(x₀) − f(x₀)|</td>
+            <td class="v" id="num-err-x0">—</td>
+          </tr>
+          <tr>
+            <td class="k">当前视野全区间最大求导误差</td>
+            <td class="v" id="num-err-max">—</td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Panel B: Interval Accumulation & C-Invariance -->
+      <div class="card" style="margin-top:0;">
+        <div class="card-title">
+          <span>区间 [a, b] 累积量与常数 C 无关性验证</span>
+          <span class="tag med" id="unit-tag">牛顿-莱布尼茨公式</span>
+        </div>
+
+        <div class="math-box" style="background:var(--accent-soft); border-color:var(--accent-border);">
+          <span class="sub-label">代数抵消原理（拖动 C 观察上下两项同步增减，差值恒定）</span>
+          <div id="invariance-eq" style="color:#0f766e;">(F(b) + C) − (F(a) + C) = F(b) − F(a)</div>
+        </div>
+
+        <table class="metric-table">
+          <tr>
+            <td class="k">右端点原函数值 F(b) + C</td>
+            <td class="v" id="num-FbC">—</td>
+          </tr>
+          <tr>
+            <td class="k">左端点原函数值 F(a) + C</td>
+            <td class="v" id="num-FaC">—</td>
+          </tr>
+          <tr class="highlight-row">
+            <td class="k">区间累积量 ΔF = F(b) − F(a) <span class="invariant-pill">不受 C 影响</span></td>
+            <td class="v" id="num-diff">—</td>
+          </tr>
+          <tr>
+            <td class="k">数值定积分校验 ∫<sub>a</sub><sup>b</sup> f(x) dx</td>
+            <td class="v" id="num-defint">—</td>
+          </tr>
+          <tr>
+            <td class="k" id="meaning-label">几何 / 专业含义</td>
+            <td class="v" id="meaning-val" style="font-family:inherit; font-weight:600; color:var(--text-muted);">曲线下有向面积</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>高等数学（第四章）课后智慧实践 · 可交互可视化实验平台（零外部依赖单文件 HTML，支持离线与在线运行）</span>
+  <span>智能医学工程 · 常智玮 · 2610090101</span>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 1. Presets ====================
+  const PRESETS = [
+    {
+      id: 'poly',
+      group: 'math',
+      label: '3x² − 2x + 1',
+      expr: '3*x^2 - 2*x + 1',
+      a: -1, b: 2, x0: 1, C: 0, xMin: -2.2, xMax: 2.6,
+      note: '<strong>教材例题（多项式）：</strong><em>f(x) = 3x² − 2x + 1</em> 的原函数族为 <em>F(x) + C = x³ − x² + x + C</em>。拖动 <em>C</em> 可见所有原函数曲线在任意相同横坐标处的切线相互平行。',
+      meaning: '曲线下有向面积 / 净变化量',
+      isMed: false
+    },
+    {
+      id: 'cos',
+      group: 'math',
+      label: 'cos(x)',
+      expr: 'cos(x)',
+      a: 0, b: 1.6, x0: 0.8, C: 0, xMin: -5, xMax: 5,
+      note: '<strong>教材例题（三角函数）：</strong><em>∫cos(x)dx = sin(x) + C</em>。在 <em>f(x) = 0</em> 的零点处，原函数 <em>F(x) + C</em> 恰好取得极大值或极小值（水平切线）。',
+      meaning: '周期变化率的净累积位移',
+      isMed: false
+    },
+    {
+      id: 'exp',
+      group: 'math',
+      label: 'exp(x)',
+      expr: 'exp(x)',
+      a: -1, b: 1.5, x0: 0.5, C: 0, xMin: -3.5, xMax: 3.5,
+      note: '<strong>教材例题（指数函数）：</strong><em>∫eˣdx = eˣ + C</em>，是导数与自身相等的典型函数；当 <em>C ≠ 0</em> 时，曲线沿纵轴平移，但斜率仍等于 <em>eˣ</em>。',
+      meaning: '指数增长过程的净增量',
+      isMed: false
+    },
+    {
+      id: 'atan',
+      group: 'math',
+      label: '1/(1+x²)',
+      expr: '1/(1+x^2)',
+      a: -1, b: 1, x0: 0, C: 0, xMin: -5, xMax: 5,
+      note: '<strong>教材例题（基本积分表）：</strong><em>∫1/(1+x²)dx = arctan(x) + C</em>。<em>f(x) &gt; 0</em> 恒成立，因此原函数严格单调递增，且在 <em>x = 0</em> 处切线斜率最大（为 1）。',
+      meaning: '区间 [-1, 1] 上累积量等于 π/2 ≈ 1.5708',
+      isMed: false
+    },
+    {
+      id: 'mix',
+      group: 'math',
+      label: 'sin(2x) + x',
+      expr: 'sin(2*x) + x',
+      a: -1.5, b: 2, x0: 0.6, C: 0, xMin: -4.5, xMax: 4.5,
+      note: '<strong>教材例题（线性性质与凑微分）：</strong><em>∫(sin(2x) + x)dx = −½cos(2x) + ½x² + C</em>，直观展示不定积分的线性运算法则。',
+      meaning: '振荡叠加线性趋势的累积量',
+      isMed: false
+    },
+    {
+      id: 'med-pump',
+      group: 'med',
+      label: '智能输液泵给药速率',
+      expr: '2*exp(-0.5*x) + 0.5',
+      a: 0, b: 3, x0: 1.2, C: 1.0, xMin: -0.5, xMax: 6,
+      note: '<strong>智能医学工程案例（智能输液泵）：</strong>设 <em>x</em> 为时间(h)，<em>f(x) = 2e⁻⁰·⁵ˣ + 0.5</em> 为微泵递减输注速率(mg/h)。原函数 <em>F(x) + C</em> 表示体内累积给药量，常数 <em>C</em> 对应初始基线药量；区间 [a, b] 内实际输注增量 <em>F(b) − F(a)</em> 与初始药量 <em>C</em> 无关。',
+      meaning: '[a, b] 时段净输注药量 (mg)',
+      isMed: true
+    },
+    {
+      id: 'med-rehab',
+      group: 'med',
+      label: '康复关节角速度积分',
+      expr: '1.5*sin(x) + 1',
+      a: 0, b: 3.1, x0: 1.5, C: 0.5, xMin: -0.5, xMax: 6.5,
+      note: '<strong>智能医学工程案例（外骨骼康复训练）：</strong>设 <em>f(x) = 1.5sin(x) + 1</em> 为IMU传感器测得的膝关节屈伸角速度(rad/s)，积分 <em>F(x) + C</em> 还原关节转角轨迹，常数 <em>C</em> 对应初始零位偏移角，区间转角变化量 <em>F(b) − F(a)</em> 不受初始零偏 <em>C</em> 影响。',
+      meaning: '[a, b] 时段关节净转角 (rad)',
+      isMed: true
+    }
+  ];
+
+  // ==================== 2. Expression Parser & Evaluator ====================
+  function normalizeExpr(raw) {
+    let s = raw.trim()
+      .replace(/（/g, '(').replace(/）/g, ')')
+      .replace(/−|–|—/g, '-')
+      .replace(/×/g, '*').replace(/÷/g, '/')
+      .replace(/²/g, '^2').replace(/³/g, '^3')
+      .replace(/\s+/g, '');
+    // Replace standalone t with x so biomedical users can type f(t) too
+    s = s.replace(/\bt\b/g, 'x');
+    // Implicit multiplication: 2x -> 2*x, 2sin -> 2*sin, x( -> x*(, )x -> )*x, )( -> )*(, 2( -> 2*(
+    s = s.replace(/(\d)(?=[a-zA-Z(])/g, '$1*');
+    s = s.replace(/(\))(?=[a-zA-Z0-9(])/g, '$1*');
+    s = s.replace(/(?<![a-zA-Z])x(?=\()/g, 'x*');
+    return s;
+  }
+
+  function buildEvaluator(normExpr) {
+    // Whitelist check for safety
+    const allowed = /^[0-9xX+\-*/^().,a-zA-Z]+$/;
+    if (!normExpr || !allowed.test(normExpr)) {
+      throw new Error('表达式包含无法识别的字符，请检查语法。');
+    }
+    // Check function names
+    const tokens = normExpr.match(/[a-zA-Z]+/g) || [];
+    const validIds = new Set(['x', 'sin', 'cos', 'tan', 'exp', 'ln', 'log', 'sqrt', 'abs', 'pi', 'e', 'asin', 'acos', 'atan', 'sec', 'csc', 'cot', 'sinh', 'cosh', 'tanh']);
+    for (const tk of tokens) {
+      if (!validIds.has(tk)) {
+        throw new Error(`未知的函数或符号 "${tk}"。支持：x, sin, cos, tan, exp, ln, sqrt, abs, pi, e 等。`);
+      }
+    }
+    let js = normExpr
+      .replace(/\^/g, '**')
+      .replace(/\bpi\b/g, 'Math.PI')
+      .replace(/\be\b/g, 'Math.E')
+      .replace(/\bln\(/g, 'Math.log(')
+      .replace(/\blog\(/g, 'Math.log10(')
+      .replace(/\bsin\(/g, 'Math.sin(')
+      .replace(/\bcos\(/g, 'Math.cos(')
+      .replace(/\btan\(/g, 'Math.tan(')
+      .replace(/\basin\(/g, 'Math.asin(')
+      .replace(/\bacos\(/g, 'Math.acos(')
+      .replace(/\batan\(/g, 'Math.atan(')
+      .replace(/\bsinh\(/g, 'Math.sinh(')
+      .replace(/\bcosh\(/g, 'Math.cosh(')
+      .replace(/\btanh\(/g, 'Math.tanh(')
+      .replace(/\bexp\(/g, 'Math.exp(')
+      .replace(/\bsqrt\(/g, 'Math.sqrt(')
+      .replace(/\babs\(/g, 'Math.abs(')
+      .replace(/\bsec\(/g, '(1/Math.cos('); // handled carefully below
+
+    // Handle sec(u) properly if present
+    if (normExpr.includes('sec(')) {
+      js = normExpr
+        .replace(/\^/g, '**')
+        .replace(/\bpi\b/g, 'Math.PI')
+        .replace(/\be\b/g, 'Math.E')
+        .replace(/\bln\(/g, 'Math.log(')
+        .replace(/\b(sin|cos|tan|asin|acos|atan|sinh|cosh|tanh|exp|sqrt|abs)\(/g, 'Math.$1(');
+    }
+
+    const fn = new Function('x', `
+      const sec = v => 1 / Math.cos(v);
+      const csc = v => 1 / Math.sin(v);
+      const cot = v => 1 / Math.tan(v);
+      return (${js});
+    `);
+    // Smoke test
+    const testVal = fn(0.37);
+    if (typeof testVal !== 'number') {
+      throw new Error('表达式求值结果非数值。');
+    }
+    return fn;
+  }
+
+  // ==================== 3. Lightweight Symbolic Antiderivative Engine ====================
+  function fmtNum(v) {
+    if (Math.abs(v) < 1e-10) return '0';
+    // Nice fraction check for common denominators 2,3,4,5,6
+    for (const d of [2, 3, 4, 5, 6, 8]) {
+      const n = Math.round(v * d);
+      if (Math.abs(v - n / d) < 1e-9 && n % d !== 0) {
+        return `(${n}/${d})`;
+      }
+    }
+    const r = Math.round(v * 10000) / 10000;
+    return String(r);
+  }
+
+  function splitTopLevelTerms(expr) {
+    const terms = [];
+    let depth = 0;
+    let cur = '';
+    for (let i = 0; i < expr.length; i++) {
+      const ch = expr[i];
+      if (ch === '(') depth++;
+      else if (ch === ')') depth--;
+      if (depth === 0 && (ch === '+' || ch === '-') && i > 0) {
+        // Avoid splitting scientific notation like 1e-5 or exponent like x^-2
+        const prev = expr[i - 1];
+        if (prev !== '^' && prev !== '*' && prev !== '/') {
+          terms.push(cur);
+          cur = ch;
+          continue;
+        }
+      }
+      cur += ch;
+    }
+    if (cur) terms.push(cur);
+    return terms;
+  }
+
+  function parseCoeff(s) {
+    if (s === '' || s === '+') return 1;
+    if (s === '-') return -1;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : null;
+  }
+
+  function trySymbolicTerm(term) {
+    let sign = 1;
+    let t = term.trim();
+    if (t.startsWith('+')) t = t.slice(1);
+    else if (t.startsWith('-')) { sign = -1; t = t.slice(1); }
+
+    // 1. Constant k
+    if (/^\d+(\.\d+)?$/.test(t)) {
+      const k = sign * Number(t);
+      return {
+        F: x => k * x,
+        Fstr: k === 1 ? 'x' : k === -1 ? '-x' : `${fmtNum(k)}x`,
+        dFstr: fmtNum(k),
+        sign: Math.sign(k)
+      };
+    }
+
+    // 2. k * x^n or k * x
+    let m = t.match(/^(?:(\d+(?:\.\d+)?)\*)?x(?:\^\(?(-?\d+(?:\.\d+)?)\)?)?$/);
+    if (m) {
+      const k = sign * (m[1] ? Number(m[1]) : 1);
+      const n = m[2] !== undefined ? Number(m[2]) : 1;
+      if (Math.abs(n + 1) < 1e-9) {
+        return {
+          F: x => k * Math.log(Math.abs(x)),
+          Fstr: k === 1 ? 'ln|x|' : k === -1 ? '-ln|x|' : `${fmtNum(k)}·ln|x|`,
+          dFstr: k === 1 ? '1/x' : `${fmtNum(k)}/x`,
+          sign: Math.sign(k)
+        };
+      }
+      const c = k / (n + 1);
+      const p = n + 1;
+      const pStr = p === 1 ? 'x' : p === 2 ? 'x²' : p === 3 ? 'x³' : `x^${fmtNum(p)}`;
+      const cStr = Math.abs(c - 1) < 1e-9 ? '' : Math.abs(c + 1) < 1e-9 ? '-' : `${fmtNum(c)}`;
+      const origP = n === 1 ? 'x' : n === 2 ? 'x²' : n === 3 ? 'x³' : `x^${fmtNum(n)}`;
+      const origK = Math.abs(k - 1) < 1e-9 ? '' : Math.abs(k + 1) < 1e-9 ? '-' : `${fmtNum(k)}`;
+      return {
+        F: x => c * Math.pow(x, p),
+        Fstr: `${cStr}${pStr}`,
+        dFstr: `${origK}${origP}`,
+        sign: Math.sign(c)
+      };
+    }
+
+    // 3. k / x
+    m = t.match(/^(\d+(?:\.\d+)?)\/x$/);
+    if (m) {
+      const k = sign * Number(m[1]);
+      return {
+        F: x => k * Math.log(Math.abs(x)),
+        Fstr: k === 1 ? 'ln|x|' : k === -1 ? '-ln|x|' : `${fmtNum(k)}·ln|x|`,
+        dFstr: `${fmtNum(k)}/x`,
+        sign: Math.sign(k)
+      };
+    }
+
+    // 4. k / (1 + x^2)
+    m = t.match(/^(\d+(?:\.\d+)?)\/\(1\+x\^2\)$/) || t.match(/^(\d+(?:\.\d+)?)\/\(x\^2\+1\)$/);
+    if (m) {
+      const k = sign * Number(m[1]);
+      return {
+        F: x => k * Math.atan(x),
+        Fstr: k === 1 ? 'arctan(x)' : k === -1 ? '-arctan(x)' : `${fmtNum(k)}·arctan(x)`,
+        dFstr: `${fmtNum(k)}/(1+x²)`,
+        sign: Math.sign(k)
+      };
+    }
+
+    // 5. k * sin(a*x)
+    m = t.match(/^(?:(\d+(?:\.\d+)?)\*)?sin\((?:(-?\d+(?:\.\d+)?)\*)?x\)$/);
+    if (m) {
+      const k = sign * (m[1] ? Number(m[1]) : 1);
+      const a = m[2] !== undefined ? Number(m[2]) : 1;
+      const c = -k / a;
+      const arg = a === 1 ? 'x' : a === -1 ? '-x' : `${fmtNum(a)}x`;
+      const cStr = Math.abs(c - 1) < 1e-9 ? '' : Math.abs(c + 1) < 1e-9 ? '-' : `${fmtNum(c)}·`;
+      const kStr = Math.abs(k - 1) < 1e-9 ? '' : Math.abs(k + 1) < 1e-9 ? '-' : `${fmtNum(k)}·`;
+      return {
+        F: x => c * Math.cos(a * x),
+        Fstr: `${cStr}cos(${arg})`,
+        dFstr: `${kStr}sin(${arg})`,
+        sign: Math.sign(c)
+      };
+    }
+
+    // 6. k * cos(a*x)
+    m = t.match(/^(?:(\d+(?:\.\d+)?)\*)?cos\((?:(-?\d+(?:\.\d+)?)\*)?x\)$/);
+    if (m) {
+      const k = sign * (m[1] ? Number(m[1]) : 1);
+      const a = m[2] !== undefined ? Number(m[2]) : 1;
+      const c = k / a;
+      const arg = a === 1 ? 'x' : a === -1 ? '-x' : `${fmtNum(a)}x`;
+      const cStr = Math.abs(c - 1) < 1e-9 ? '' : Math.abs(c + 1) < 1e-9 ? '-' : `${fmtNum(c)}·`;
+      const kStr = Math.abs(k - 1) < 1e-9 ? '' : Math.abs(k + 1) < 1e-9 ? '-' : `${fmtNum(k)}·`;
+      return {
+        F: x => c * Math.sin(a * x),
+        Fstr: `${cStr}sin(${arg})`,
+        dFstr: `${kStr}cos(${arg})`,
+        sign: Math.sign(c)
+      };
+    }
+
+    // 7. k * exp(a*x) or k * e^(a*x)
+    m = t.match(/^(?:(\d+(?:\.\d+)?)\*)?(?:exp\((?:(-?\d+(?:\.\d+)?)\*)?x\)|e\^\(?(?:(-?\d+(?:\.\d+)?)\*)?x\)?)$/);
+    if (m) {
+      const k = sign * (m[1] ? Number(m[1]) : 1);
+      const aRaw = m[2] !== undefined ? m[2] : m[3];
+      const a = aRaw !== undefined ? Number(aRaw) : 1;
+      const c = k / a;
+      const expStr = a === 1 ? 'eˣ' : `e^(${fmtNum(a)}x)`;
+      const cStr = Math.abs(c - 1) < 1e-9 ? '' : Math.abs(c + 1) < 1e-9 ? '-' : `${fmtNum(c)}·`;
+      const kStr = Math.abs(k - 1) < 1e-9 ? '' : Math.abs(k + 1) < 1e-9 ? '-' : `${fmtNum(k)}·`;
+      return {
+        F: x => c * Math.exp(a * x),
+        Fstr: `${cStr}${expStr}`,
+        dFstr: `${kStr}${expStr}`,
+        sign: Math.sign(c)
+      };
+    }
+
+    // 8. k * sqrt(x)
+    m = t.match(/^(?:(\d+(?:\.\d+)?)\*)?sqrt\(x\)$/);
+    if (m) {
+      const k = sign * (m[1] ? Number(m[1]) : 1);
+      const c = (2 * k) / 3;
+      const kStr = Math.abs(k - 1) < 1e-9 ? '' : Math.abs(k + 1) < 1e-9 ? '-' : `${fmtNum(k)}·`;
+      return {
+        F: x => x >= 0 ? c * Math.pow(x, 1.5) : NaN,
+        Fstr: `${fmtNum(c)}·x^(3/2)`,
+        dFstr: `${kStr}√x`,
+        sign: Math.sign(c)
+      };
+    }
+
+    return null;
+  }
+
+  function joinFormula(parts) {
+    if (!parts.length) return '0';
+    return parts.map((p, idx) => {
+      if (idx === 0) return p.startsWith('-') ? '−' + p.slice(1) : p;
+      if (p.startsWith('-')) return ' − ' + p.slice(1);
+      return ' + ' + p;
+    }).join('');
+  }
+
+  function trySymbolicIntegrate(normExpr) {
+    const terms = splitTopLevelTerms(normExpr);
+    if (!terms.length) return null;
+    const parsed = [];
+    for (const tm of terms) {
+      const res = trySymbolicTerm(tm);
+      if (!res) return null;
+      parsed.push(res);
+    }
+    return {
+      isSymbolic: true,
+      F: x => {
+        let sum = 0;
+        for (const p of parsed) sum += p.F(x);
+        return sum;
+      },
+      Fexpr: joinFormula(parsed.map(p => p.Fstr)) + ' + C',
+      dFexpr: joinFormula(parsed.map(p => p.dFstr))
+    };
+  }
+
+  // ==================== 4. High-Precision Numerical Integration (Gauss-Legendre 8-pt Composite) ====================
+  const GL8_X = [
+    -0.9602898564975363, -0.7966664774136267, -0.5255324099163290, -0.1834346424956498,
+     0.1834346424956498,  0.5255324099163290,  0.7966664774136267,  0.9602898564975363
+  ];
+  const GL8_W = [
+     0.1012285362903763,  0.2223810344533745,  0.3137066458778873,  0.3626837833783620,
+     0.3626837833783620,  0.3137066458778873,  0.2223810344533745,  0.1012285362903763
+  ];
+
+  function definiteIntegral(fn, a, b, panels = 24) {
+    if (Math.abs(b - a) < 1e-12) return 0;
+    const h = (b - a) / panels;
+    let total = 0;
+    for (let i = 0; i < panels; i++) {
+      const x0 = a + i * h;
+      const mid = x0 + 0.5 * h;
+      const half = 0.5 * h;
+      let seg = 0;
+      for (let k = 0; k < 8; k++) {
+        const y = fn(mid + half * GL8_X[k]);
+        if (!Number.isFinite(y)) return NaN;
+        seg += GL8_W[k] * y;
+      }
+      total += seg * half;
+    }
+    return total;
+  }
+
+  function numericDerivative(F, x) {
+    const h = 1e-4;
+    // 4th-order central difference
+    const fm2 = F(x - 2 * h), fm1 = F(x - h), fp1 = F(x + h), fp2 = F(x + 2 * h);
+    if (![fm2, fm1, fp1, fp2].every(Number.isFinite)) return NaN;
+    return (-fp2 + 8 * fp1 - 8 * fm1 + fm2) / (12 * h);
+  }
+
+  // ==================== 5. Application State ====================
+  const state = {
+    exprRaw: '3*x^2 - 2*x + 1',
+    f: null,
+    F: null,
+    isSymbolic: true,
+    Fexpr: '',
+    dFexpr: '',
+    C: 0,
+    a: -1,
+    b: 2,
+    x0: 1,
+    xMin: -2.2,
+    xMax: 2.6,
+    showFamily: true,
+    animId: null,
+    animDir: 1,
+    activePresetId: 'poly',
+    meaning: '曲线下有向面积 / 净变化量'
+  };
+
+  // DOM Elements
+  const $ = id => document.getElementById(id);
+  const exprInput = $('expr-input');
+  const exprError = $('expr-error');
+  const engineTag = $('engine-mode-tag');
+  const sliderC = $('slider-C');
+  const sliderA = $('slider-a');
+  const sliderB = $('slider-b');
+  const sliderX0 = $('slider-x0');
+  const chkFamily = $('chk-family');
+  const canvasF = $('canvas-f');
+  const canvasBigF = $('canvas-F');
+
+  // ==================== 6. Compile Expression ====================
+  function compileAndSet(rawExpr, presetMeta = null) {
+    try {
+      const norm = normalizeExpr(rawExpr);
+      const fFn = buildEvaluator(norm);
+      const sym = trySymbolicIntegrate(norm);
+
+      state.exprRaw = rawExpr.trim();
+      state.f = fFn;
+
+      if (sym) {
+        state.isSymbolic = true;
+        state.F = sym.F;
+        state.Fexpr = sym.Fexpr;
+        state.dFexpr = sym.dFexpr;
+        engineTag.textContent = '符号解析引擎';
+        engineTag.className = 'tag';
+      } else {
+        state.isSymbolic = false;
+        // Numerical antiderivative anchored at x_ref = 0 (or 1 if 0 is singular)
+        const ref = Number.isFinite(fFn(0)) ? 0 : 1;
+        state.F = x => definiteIntegral(fFn, ref, x, 20);
+        state.Fexpr = `∫[${ref}→x] (${rawExpr.trim()}) dt + C  （高精度数值原函数）`;
+        state.dFexpr = `数值中心差分求导 d/dx[F(x)+C] ≈ f(x)`;
+        engineTag.textContent = '高精度数值引擎';
+        engineTag.className = 'tag med';
+      }
+
+      exprError.style.display = 'none';
+      if (presetMeta) {
+        state.meaning = presetMeta.meaning;
+        const noteEl = $('context-note');
+        noteEl.innerHTML = presetMeta.note;
+        noteEl.className = presetMeta.isMed ? 'context-note med' : 'context-note';
+      } else {
+        state.meaning = '曲线下有向面积 / 累积净变化量';
+        const noteEl = $('context-note');
+        noteEl.innerHTML = `<strong>自定义函数：</strong>已成功解析 <em>f(x) = ${rawExpr.trim()}</em>。你可拖动 <em>C</em>、<em>a</em>、<em>b</em>、<em>x₀</em> 观察原函数族平移、区间累积量不变性与切线求导验证。`;
+        noteEl.className = 'context-note';
+      }
+
+      updateAll();
+    } catch (err) {
+      exprError.textContent = '表达式解析失败：' + err.message;
+      exprError.style.display = 'block';
+    }
+  }
+
+  // ==================== 7. Canvas Drawing Helpers ====================
+  function setupCanvas(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = parseInt(canvas.getAttribute('height'), 10);
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  function niceStep(range, targetTicks = 6) {
+    const rough = range / targetTicks;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+    const frac = rough / pow10;
+    let nice = 1;
+    if (frac <= 1.5) nice = 1;
+    else if (frac <= 3) nice = 2;
+    else if (frac <= 7) nice = 5;
+    else nice = 10;
+    return nice * pow10;
+  }
+
+  function computeYBounds(fn, xMin, xMax, extraYs = []) {
+    const N = 240;
+    let yMin = Infinity, yMax = -Infinity;
+    for (let i = 0; i <= N; i++) {
+      const x = xMin + (i / N) * (xMax - xMin);
+      const y = fn(x);
+      if (Number.isFinite(y) && Math.abs(y) < 1e4) {
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      }
+    }
+    for (const y of extraYs) {
+      if (Number.isFinite(y) && Math.abs(y) < 1e4) {
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      }
+    }
+    if (!Number.isFinite(yMin) || !Number.isFinite(yMax)) {
+      yMin = -5; yMax = 5;
+    }
+    if (Math.abs(yMax - yMin) < 1e-4) {
+      yMin -= 2; yMax += 2;
+    }
+    const pad = (yMax - yMin) * 0.16;
+    return [yMin - pad, yMax + pad];
+  }
+
+  function drawGridAndAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax) {
+    const pw = w - pad.l - pad.r;
+    const ph = h - pad.t - pad.b;
+    const toX = x => pad.l + ((x - xMin) / (xMax - xMin)) * pw;
+    const toY = y => pad.t + ((yMax - y) / (yMax - yMin)) * ph;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+
+    const xStep = niceStep(xMax - xMin, 8);
+    const yStep = niceStep(yMax - yMin, 5);
+
+    ctx.lineWidth = 1;
+    ctx.font = '11px Consolas, monospace';
+    ctx.fillStyle = '#64748b';
+
+    // Vertical grid
+    const xStart = Math.ceil(xMin / xStep) * xStep;
+    for (let x = xStart; x <= xMax + 1e-9; x += xStep) {
+      const px = toX(x);
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, h - pad.b); ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(Math.abs(x) < 1e-9 ? '0' : Number(x.toFixed(2)), px, h - pad.b + 15);
+    }
+
+    // Horizontal grid
+    const yStart = Math.ceil(yMin / yStep) * yStep;
+    for (let y = yStart; y <= yMax + 1e-9; y += yStep) {
+      const py = toY(y);
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(w - pad.r, py); ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(Math.abs(y) < 1e-9 ? '0' : Number(y.toFixed(2)), pad.l - 7, py + 4);
+    }
+
+    // Axes
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.25;
+    if (yMin <= 0 && yMax >= 0) {
+      const y0 = toY(0);
+      ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(w - pad.r, y0); ctx.stroke();
+    }
+    if (xMin <= 0 && xMax >= 0) {
+      const x0 = toX(0);
+      ctx.beginPath(); ctx.moveTo(x0, pad.t); ctx.lineTo(x0, h - pad.b); ctx.stroke();
+    }
+
+    // Plot border
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(pad.l, pad.t, pw, ph);
+
+    return { toX, toY, pw, ph };
+  }
+
+  function plotCurve(ctx, fn, xMin, xMax, toX, toY, pad, w, h, style, width = 2.4, dash = []) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(pad.l, pad.t, w - pad.l - pad.r, h - pad.t - pad.b);
+    ctx.clip();
+
+    ctx.strokeStyle = style;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+
+    const N = 420;
+    let started = false;
+    let prevPy = null;
+    ctx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = xMin + (i / N) * (xMax - xMin);
+      const y = fn(x);
+      if (!Number.isFinite(y) || Math.abs(y) > 1e4) {
+        started = false;
+        prevPy = null;
+        continue;
+      }
+      const px = toX(x);
+      const py = toY(y);
+      if (prevPy !== null && Math.abs(py - prevPy) > h * 0.85) {
+        started = false;
+      }
+      if (!started) {
+        ctx.moveTo(px, py);
+        started = true;
+      } else {
+        ctx.lineTo(px, py);
+      }
+      prevPy = py;
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ==================== 8. Render Both Plots ====================
+  const PAD = { l: 50, r: 22, t: 38, b: 26 };
+
+  function renderPlots() {
+    const { f, F, C, a, b, x0, xMin, xMax, showFamily } = state;
+
+    // --- Plot 1: y = f(x) ---
+    {
+      const { ctx, w, h } = setupCanvas(canvasF);
+      const [yMin, yMax] = computeYBounds(f, xMin, xMax, [0]);
+      const { toX, toY } = drawGridAndAxes(ctx, w, h, PAD, xMin, xMax, yMin, yMax);
+
+      // Shaded area on [a, b]
+      const lo = Math.min(a, b), hi = Math.max(a, b);
+      if (hi > lo) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
+        ctx.clip();
+
+        const steps = 160;
+        const yZero = toY(0);
+        for (let i = 0; i < steps; i++) {
+          const x1 = lo + (i / steps) * (hi - lo);
+          const x2 = lo + ((i + 1) / steps) * (hi - lo);
+          const y1 = f(x1), y2 = f(x2);
+          if (!Number.isFinite(y1) || !Number.isFinite(y2)) continue;
+          const midY = 0.5 * (y1 + y2);
+          ctx.fillStyle = midY >= 0 ? 'rgba(13, 148, 136, 0.24)' : 'rgba(249, 115, 22, 0.24)';
+          ctx.beginPath();
+          ctx.moveTo(toX(x1), yZero);
+          ctx.lineTo(toX(x1), toY(y1));
+          ctx.lineTo(toX(x2), toY(y2));
+          ctx.lineTo(toX(x2), yZero);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Vertical guides for a and b
+      for (const [val, lbl] of [[a, 'a'], [b, 'b']]) {
+        if (val >= xMin && val <= xMax) {
+          const px = toX(val);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(13, 148, 136, 0.75)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.moveTo(px, PAD.t); ctx.lineTo(px, h - PAD.b); ctx.stroke();
+          const txt = `${lbl}=${val.toFixed(1)}`;
+          ctx.font = 'bold 11.5px Consolas, monospace';
+          const tw = ctx.measureText(txt).width + 8;
+          ctx.fillStyle = 'rgba(240, 253, 250, 0.94)';
+          ctx.fillRect(px - tw / 2, h - PAD.b - 20, tw, 16);
+          ctx.fillStyle = '#0f766e';
+          ctx.textAlign = 'center';
+          ctx.fillText(txt, px, h - PAD.b - 8);
+          ctx.restore();
+        }
+      }
+
+      // Curve y = f(x)
+      plotCurve(ctx, f, xMin, xMax, toX, toY, PAD, w, h, '#2563eb', 2.6);
+
+      // Probe x0
+      const fx0 = f(x0);
+      if (Number.isFinite(fx0) && x0 >= xMin && x0 <= xMax) {
+        const px = toX(x0), py = toY(fx0), py0 = toY(0);
+        ctx.save();
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath(); ctx.moveTo(px, py0); ctx.lineTo(px, py); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath(); ctx.arc(px, py, 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Label f(x0)
+        const tagText = `f(${x0.toFixed(2)}) = ${fx0.toFixed(3)}`;
+        ctx.font = 'bold 12px Consolas, monospace';
+        const tw = ctx.measureText(tagText).width + 12;
+        const bx = Math.min(w - PAD.r - tw - 4, Math.max(PAD.l + 4, px + 8));
+        const by = Math.max(PAD.t + 6, Math.min(h - PAD.b - 24, py - 24));
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'left';
+        ctx.fillText(tagText, bx + 6, by + 14);
+        ctx.restore();
+      }
+    }
+
+    // --- Plot 2: y = F(x) + C ---
+    {
+      const { ctx, w, h } = setupCanvas(canvasBigF);
+      // Anchor y-bounds using base F(x) + [-6, 6] so dragging C visually shifts the curve instead of auto-recentering it!
+      const [baseMin, baseMax] = computeYBounds(F, xMin, xMax, [0]);
+      const yMin = baseMin - 4.5;
+      const yMax = baseMax + 4.5;
+      const { toX, toY } = drawGridAndAxes(ctx, w, h, PAD, xMin, xMax, yMin, yMax);
+
+      // Family of antiderivatives (ghost curves)
+      if (showFamily) {
+        const familyCs = [-4, -2, 0, 2, 4];
+        for (const fc of familyCs) {
+          if (Math.abs(fc - C) < 0.08) continue;
+          plotCurve(ctx, x => F(x) + fc, xMin, xMax, toX, toY, PAD, w, h, 'rgba(148, 163, 184, 0.55)', 1.35, [5, 4]);
+        }
+      }
+
+      // Main curve y = F(x) + C
+      const FC = x => F(x) + C;
+      plotCurve(ctx, FC, xMin, xMax, toX, toY, PAD, w, h, '#0d9488', 2.8);
+
+      // Interval [a, b] vertical difference brace showing F(b) - F(a) invariance
+      const FaC = FC(a), FbC = FC(b);
+      if (Number.isFinite(FaC) && Number.isFinite(FbC)) {
+        const pxA = toX(a), pyA = toY(FaC);
+        const pxB = toX(b), pyB = toY(FbC);
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
+        ctx.clip();
+
+        // Horizontal dashed projection from A to x=b
+        ctx.strokeStyle = 'rgba(13, 148, 136, 0.55)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(pxA, pyA); ctx.lineTo(pxB, pyA); ctx.stroke();
+
+        // Vertical arrow segment at x=b from pyA to pyB
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(pxB, pyA); ctx.lineTo(pxB, pyB); ctx.stroke();
+
+        // Arrow heads
+        const dir = pyB < pyA ? -1 : 1;
+        if (Math.abs(pyB - pyA) > 8) {
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.moveTo(pxB, pyB);
+          ctx.lineTo(pxB - 4.5, pyB - dir * 8);
+          ctx.lineTo(pxB + 4.5, pyB - dir * 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Points A and B
+        for (const [px, py, name] of [[pxA, pyA, 'A'], [pxB, pyB, 'B']]) {
+          ctx.fillStyle = '#0d9488';
+          ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 12px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(name, px, py - 9);
+        }
+
+        // Delta F badge
+        const diff = FbC - FaC;
+        const label = `F(b)−F(a) = ${diff.toFixed(4)}`;
+        ctx.font = 'bold 12px Consolas, monospace';
+        const tw = ctx.measureText(label).width + 12;
+        const midY = 0.5 * (pyA + pyB);
+        const bx = Math.min(w - PAD.r - tw - 4, Math.max(PAD.l + 4, pxB + 8));
+        const by = Math.max(PAD.t + 6, Math.min(h - PAD.b - 24, midY - 10));
+        ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'left';
+        ctx.fillText(label, bx + 6, by + 14);
+        ctx.restore();
+      }
+
+      // Tangent line at x0
+      const Fx0C = FC(x0);
+      const slope = numericDerivative(FC, x0);
+      if (Number.isFinite(Fx0C) && Number.isFinite(slope) && x0 >= xMin && x0 <= xMax) {
+        const dx = (xMax - xMin) * 0.14;
+        const xL = x0 - dx, yL = Fx0C - slope * dx;
+        const xR = x0 + dx, yR = Fx0C + slope * dx;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(PAD.l, PAD.t, w - PAD.l - PAD.r, h - PAD.t - PAD.b);
+        ctx.clip();
+
+        ctx.strokeStyle = '#7c3aed';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(toX(xL), toY(yL));
+        ctx.lineTo(toX(xR), toY(yR));
+        ctx.stroke();
+
+        ctx.fillStyle = '#7c3aed';
+        ctx.beginPath(); ctx.arc(toX(x0), toY(Fx0C), 5.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const tLabel = `斜率 F'(${x0.toFixed(2)}) = ${slope.toFixed(3)}`;
+        ctx.font = 'bold 12px Consolas, monospace';
+        const tw = ctx.measureText(tLabel).width + 12;
+        const bx = Math.min(w - PAD.r - tw - 4, Math.max(PAD.l + 4, toX(x0) - tw - 10));
+        const by = Math.max(PAD.t + 6, Math.min(h - PAD.b - 24, toY(Fx0C) - 24));
+        ctx.fillStyle = 'rgba(124, 58, 237, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 20, 5);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'left';
+        ctx.fillText(tLabel, bx + 6, by + 14);
+        ctx.restore();
+      }
+    }
+  }
+
+  // ==================== 9. Update Analytics Panel ====================
+  function updateAnalytics() {
+    const { f, F, C, a, b, x0, xMin, xMax, isSymbolic, Fexpr, dFexpr, meaning } = state;
+    const FC = x => F(x) + C;
+
+    $('val-C').textContent = (C >= 0 ? '+' : '') + C.toFixed(1);
+    $('val-a').textContent = a.toFixed(1);
+    $('val-b').textContent = b.toFixed(1);
+    $('val-x0').textContent = x0.toFixed(2);
+
+    $('symbolic-F').textContent = `∫ f(x) dx = ${Fexpr}`;
+    $('symbolic-dF').textContent = isSymbolic
+      ? `d/dx [${Fexpr}] = ${dFexpr}  ≡  f(x)`
+      : dFexpr;
+
+    const fx0 = f(x0);
+    const dFx0 = numericDerivative(FC, x0);
+    const err0 = Math.abs(dFx0 - fx0);
+
+    // Sample max error across domain
+    let maxErr = 0;
+    let validSamples = 0;
+    for (let i = 1; i <= 25; i++) {
+      const xs = xMin + (i / 26) * (xMax - xMin);
+      const y1 = f(xs), y2 = numericDerivative(FC, xs);
+      if (Number.isFinite(y1) && Number.isFinite(y2)) {
+        maxErr = Math.max(maxErr, Math.abs(y2 - y1));
+        validSamples++;
+      }
+    }
+
+    $('num-dF-x0').textContent = Number.isFinite(dFx0) ? dFx0.toFixed(6) : '无定义';
+    $('num-f-x0').textContent = Number.isFinite(fx0) ? fx0.toFixed(6) : '无定义';
+    $('num-err-x0').textContent = Number.isFinite(err0) ? err0.toExponential(2) : '—';
+    $('num-err-max').textContent = validSamples > 0 ? maxErr.toExponential(2) : '—';
+
+    const badge = $('verify-badge');
+    if (validSamples > 0 && maxErr < 1e-3) {
+      badge.textContent = isSymbolic ? '✓ 符号与数值求导完全一致' : '✓ 数值求导校验通过';
+      badge.className = 'verify-badge ok';
+    } else {
+      badge.textContent = '⚠ 区间内存在奇点或间断';
+      badge.className = 'verify-badge warn';
+    }
+
+    $('slope-hint').textContent = Number.isFinite(dFx0)
+      ? `x₀ = ${x0.toFixed(2)} 处：切线斜率 F'(x₀) = ${dFx0.toFixed(3)}，与 f(x₀) = ${fx0.toFixed(3)} 一致`
+      : 'x₀ 处无定义';
+
+    const FaC = FC(a), FbC = FC(b);
+    const diff = FbC - FaC;
+    const defInt = definiteIntegral(f, a, b, 32);
+
+    $('num-FbC').textContent = Number.isFinite(FbC) ? FbC.toFixed(5) : '无定义';
+    $('num-FaC').textContent = Number.isFinite(FaC) ? FaC.toFixed(5) : '无定义';
+    $('num-diff').textContent = Number.isFinite(diff) ? diff.toFixed(5) : '无定义';
+    $('num-defint').textContent = Number.isFinite(defInt) ? defInt.toFixed(5) : '无定义';
+    $('meaning-val').textContent = meaning;
+
+    const cSign = C >= 0 ? `+ ${C.toFixed(1)}` : `− ${Math.abs(C).toFixed(1)}`;
+    $('invariance-eq').textContent = Number.isFinite(diff)
+      ? `(F(${b.toFixed(1)}) ${cSign}) − (F(${a.toFixed(1)}) ${cSign}) = ${diff.toFixed(4)}`
+      : '(F(b) + C) − (F(a) + C) = F(b) − F(a)';
+  }
+
+  function updateAll() {
+    updateAnalytics();
+    renderPlots();
+  }
+
+  // ==================== 10. Event Wiring ====================
+  function syncSlidersFromState() {
+    sliderC.value = state.C;
+    sliderA.min = state.xMin; sliderA.max = state.xMax; sliderA.value = state.a;
+    sliderB.min = state.xMin; sliderB.max = state.xMax; sliderB.value = state.b;
+    sliderX0.min = state.xMin; sliderX0.max = state.xMax; sliderX0.value = state.x0;
+  }
+
+  function renderPresetButtons() {
+    const mathBox = $('math-presets');
+    const medBox = $('med-presets');
+    mathBox.innerHTML = '';
+    medBox.innerHTML = '';
+    for (const p of PRESETS) {
+      const btn = document.createElement('button');
+      btn.className = 'preset-btn' + (p.isMed ? ' med' : '') + (p.id === state.activePresetId ? ' active' : '');
+      btn.textContent = p.label;
+      btn.dataset.presetId = p.id;
+      btn.addEventListener('click', () => {
+        stopAnim();
+        state.activePresetId = p.id;
+        state.a = p.a;
+        state.b = p.b;
+        state.x0 = p.x0;
+        state.C = p.C;
+        state.xMin = p.xMin;
+        state.xMax = p.xMax;
+        exprInput.value = p.expr;
+        syncSlidersFromState();
+        renderPresetButtons();
+        compileAndSet(p.expr, p);
+      });
+      (p.group === 'math' ? mathBox : medBox).appendChild(btn);
+    }
+  }
+
+  $('apply-btn').addEventListener('click', () => {
+    state.activePresetId = null;
+    renderPresetButtons();
+    compileAndSet(exprInput.value, null);
+  });
+  exprInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('apply-btn').click();
+  });
+
+  sliderC.addEventListener('input', () => {
+    state.C = parseFloat(sliderC.value);
+    updateAll();
+  });
+  sliderA.addEventListener('input', () => {
+    state.a = parseFloat(sliderA.value);
+    updateAll();
+  });
+  sliderB.addEventListener('input', () => {
+    state.b = parseFloat(sliderB.value);
+    updateAll();
+  });
+  sliderX0.addEventListener('input', () => {
+    state.x0 = parseFloat(sliderX0.value);
+    updateAll();
+  });
+  chkFamily.addEventListener('change', () => {
+    state.showFamily = chkFamily.checked;
+    renderPlots();
+  });
+
+  function stopAnim() {
+    if (state.animId !== null) {
+      cancelAnimationFrame(state.animId);
+      state.animId = null;
+      $('btn-play-C').textContent = '▶ 动态演示平移';
+      $('btn-play-C').classList.remove('btn-active');
+    }
+  }
+  $('btn-play-C').addEventListener('click', () => {
+    if (state.animId !== null) {
+      stopAnim();
+      return;
+    }
+    $('btn-play-C').textContent = '⏸ 暂停平移';
+    $('btn-play-C').classList.add('btn-active');
+    const step = () => {
+      state.C += state.animDir * 0.06;
+      if (state.C >= 5.5) { state.C = 5.5; state.animDir = -1; }
+      if (state.C <= -5.5) { state.C = -5.5; state.animDir = 1; }
+      sliderC.value = state.C.toFixed(2);
+      updateAll();
+      state.animId = requestAnimationFrame(step);
+    };
+    state.animId = requestAnimationFrame(step);
+  });
+
+  $('btn-reset-C').addEventListener('click', () => {
+    stopAnim();
+    state.C = 0;
+    sliderC.value = 0;
+    updateAll();
+  });
+
+  $('btn-zoom-in').addEventListener('click', () => {
+    const mid = 0.5 * (state.xMin + state.xMax);
+    const half = Math.max(1, (state.xMax - state.xMin) * 0.35);
+    state.xMin = +(mid - half).toFixed(2);
+    state.xMax = +(mid + half).toFixed(2);
+    syncSlidersFromState();
+    updateAll();
+  });
+  $('btn-zoom-out').addEventListener('click', () => {
+    const mid = 0.5 * (state.xMin + state.xMax);
+    const half = Math.min(20, (state.xMax - state.xMin) * 0.72);
+    state.xMin = +(mid - half).toFixed(2);
+    state.xMax = +(mid + half).toFixed(2);
+    syncSlidersFromState();
+    updateAll();
+  });
+  $('btn-reset-view').addEventListener('click', () => {
+    const p = PRESETS.find(x => x.id === state.activePresetId);
+    state.xMin = p ? p.xMin : -4;
+    state.xMax = p ? p.xMax : 4;
+    syncSlidersFromState();
+    updateAll();
+  });
+
+  // Mouse drag on canvases to move x0
+  function attachProbeDrag(canvas) {
+    let dragging = false;
+    const updateFromEvent = e => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const pw = rect.width - PAD.l - PAD.r;
+      const ratio = Math.min(1, Math.max(0, (px - PAD.l) / pw));
+      state.x0 = +(state.xMin + ratio * (state.xMax - state.xMin)).toFixed(2);
+      sliderX0.value = state.x0;
+      updateAll();
+    };
+    canvas.addEventListener('mousedown', e => { dragging = true; updateFromEvent(e); });
+    window.addEventListener('mousemove', e => { if (dragging) updateFromEvent(e); });
+    window.addEventListener('mouseup', () => { dragging = false; });
+  }
+  attachProbeDrag(canvasF);
+  attachProbeDrag(canvasBigF);
+
+  window.addEventListener('resize', renderPlots);
+
+  // Public helper for automated demo video captions (hidden in normal browsing)
+  window.setDemoCaption = (stepTag, text) => {
+    const bar = $('demo-caption-bar');
+    if (!text) {
+      bar.style.display = 'none';
+      return;
+    }
+    bar.innerHTML = stepTag ? `<span class="step-tag">${stepTag}</span>${text}` : text;
+    bar.style.display = 'block';
+  };
+
+  // Init
+  renderPresetButtons();
+  syncSlidersFromState();
+  compileAndSet(PRESETS[0].expr, PRESETS[0]);
+})();
+</script>
+</body>
+</html>
